@@ -1,62 +1,73 @@
-/* 페이지: 보드(index.html)   만든 사람: 이름(GitHub 아이디)
-   맡은 기능: 필수 1 실시간 목록, 2 요청을 바꾸는 검색, 3 정렬 2가지, 5 찜과 찜 모두 지우기
+/* 페이지: 박스오피스(boxoffice.html)   만든 사람: 이름(GitHub 아이디)
+   맡은 기능: 필수 6 KOBIS 박스오피스 + TMDB 영화 포스터 매칭
    수업 밖 문법: 없음(있으면 그 줄 위에 // 출처: 주석)
    생성형 AI 사용 기록: 없음 / 있으면 README.md의 생성형 AI 사용 내역에 */
 
-// board.js : 상영 중 목록 불러오기(기본형)
-async function loadNowPlaying() {
-  const board = document.getElementById("board");
-  setState(board, "loading", "영화 목록을 불러오는 중입니다.");
+// boxoffice.js : KOBIS 어제 박스오피스 불러오기(board.js의 기본형과 같은 짜임)
+async function loadBoxOffice() {
+  const list = document.getElementById("boxoffice");
+  setState(list, "loading", "어제 박스오피스를 불러오는 중입니다.");
   try {
-    const data = await fetchJSON(tmdbUrl("movie/now_playing", { region: "KR" }));
-    setState(board, "done", "");
-    renderCards(data.results.map(toMovie));   // 0건이면 #3의 빈 결과 문구
+    const data = await fetchJSON(kobisUrl("boxoffice/searchDailyBoxOfficeList", { targetDt: yesterday() }));
+    setState(list, "done", "");
+    renderBoxOffice(data.boxOfficeResult.dailyBoxOfficeList);   // KOBIS 응답 경로
   } catch (err) {
-    setState(board, "error", "목록을 불러오지 못했습니다(" + err.message + ")");
+    setState(list, "error", "박스오피스를 불러오지 못했습니다(" + err.message + ")");
   }
 }
-loadNowPlaying();
+loadBoxOffice();
 
-// TODO 필수 1: 이 renderCards를 #3의 renderCards로 바꾸기(평점 배지, 대체 표지, ♥ 버튼. 맨 아래 바꿔야 하는 4 곳)
-// renderCards : 영화 배열 ⇒ 보드에 간단한 카드를 그림(반환값 없음). #3의 renderCards로 바꿀 자리입니다
-function renderCards(list) {
-  const board = document.getElementById("board");
+// renderBoxOffice : KOBIS 박스오피스 배열 ⇒ 순위 목록을 그림(반환값 없음)
+// KOBIS는 숫자도 글자로 줍니다("152340"). 계산하거나 쉼표를 넣을 때는 Number()로 바꿉니다.
+function renderBoxOffice(movies) {
+  const list = document.getElementById("boxoffice");
   let html = "";
-  for (const m of list) {
-    // 포스터가 없으면 대체 표지(제목 첫 글자)
-    let poster = `<div class="poster-fallback">${escapeHTML(m.title[0])}</div>`;
-    if (m.poster !== null) {
-      poster = `<img class="poster" src="${posterUrl(m.poster, "w342")}" alt="${escapeHTML(m.title)} 포스터">`;
-    }
-    // 평가가 하나도 없는 영화(평점 0)는 숫자 대신 "평점 없음"
-    let rating = "평점 없음";
-    if (m.rating > 0) {
-      rating = m.rating.toFixed(1);
-    }
-    // 카드 전체가 상세로 가는 링크(detail.html?id=영화번호).
-    // ♥ 버튼은 이 링크 안에 넣지 말고, #3처럼 <article> 카드와 location.href로 바꾼 뒤에 넣습니다
+  for (const m of movies) {
     html += `
-      <a class="card" href="detail.html?id=${m.id}">
-        ${poster}
-        <span class="badge">${rating}</span>
-        <h2>${escapeHTML(m.title)}</h2>
-        <p class="year">${m.year || "개봉일 미정"}</p>
-      </a>`;
+      <li class="bo-item">
+        <span class="bo-rank">${escapeHTML(m.rank)}</span>
+        <div class="bo-poster"><div class="poster-fallback">${escapeHTML(m.movieNm[0])}</div></div>
+        <div class="bo-info">
+          <h2>${escapeHTML(m.movieNm)}</h2>
+          <p>개봉 ${escapeHTML(m.openDt.trim() || "정보 없음")}</p>
+          <p>누적 관객 ${formatNumber(m.audiAcc)}명(어제 ${formatNumber(m.audiCnt)}명)</p>
+          <p class="bo-change">순위 변동 ${changeText(m)}</p>
+        </div>
+      </li>`;
   }
-  board.innerHTML = html;
-  if (list.length === 0) {
-    setState(board, "empty", "조건에 맞는 영화가 없습니다.");
+  list.innerHTML = html;
+  if (movies.length === 0) {
+    setState(list, "empty", "어제 박스오피스 자료가 없습니다.");
   }
+  // TODO 필수 6: TMDB 영화 포스터 매칭을 만들어 여기서 부르기(파일 끝의 4단계 주석)
 }
 
-// TODO 필수 2: 검색창에서 Enter를 치면 tmdbUrl("search/movie", { query: 검색어 })로 다시 불러와 그리기
-// TODO 필수 3: #2의 sortBy와 #3의 getView로 정렬 2가지 이상(검색 결과에도 적용)
-// TODO 필수 5: #3의 찜(보드 클릭 리스너 하나)을 loadLiked, saveLiked와 영화 id로 옮기고 찜 모두 지우기 버튼
+// formatNumber : 숫자(글자도 됨) ⇒ 천 단위 쉼표 글자(#2, #3과 같음)
+function formatNumber(n) {
+  return Number(n).toLocaleString("ko-KR");
+}
 
-/* 과제 #3 코드를 재사용할 때, 바꿔야 하는 4 곳(STARTER.md 7절과 같음)
-   1. 데이터: movies 대신 data.results.map(toMovie)로 만든 배열
-   2. 찜 키: "liked" 대신 loadLiked, saveLiked(키 final-liked, web-hw3의 찜과 섞이지 않게)
-   3. 찜 기준: 제목 대신 id(data-title ⇒ data-id). 속성값은 문자열이라 Number()로 바꿔 m.id와 비교합니다.
-   4. 상세: <dialog> 대신 detail.html?id=영화번호로 이동(카드 안의 링크나 location.href).
-      openDetail의 그리기 코드는 detail.js로 가져와 movie/{id} 응답으로 채웁니다.
-   #3 renderCards의 평점 배지를 그대로 쓰면 평점 0이 "0"으로 보이니 위 카드처럼 "평점 없음"으로 바꿉니다. */
+// changeText : 박스오피스 영화 한 편 ⇒ 순위 변동 글자(새로 들어옴 NEW, 올라감 ▲, 내려감 ▼, 그대로 -)
+function changeText(m) {
+  if (m.rankOldAndNew === "NEW") {
+    return "NEW";
+  }
+  const n = Number(m.rankInten);     // 어제보다 몇 계단 올랐나("2" 올라감, "-1" 내려감, "0" 그대로)
+  if (n > 0) {
+    return "▲ " + n;
+  }
+  if (n < 0) {
+    return "▼ " + (-n);
+  }
+  return "-";
+}
+
+/* TMDB 영화 포스터 매칭(필수 6, 여러분이 만듭니다): 영화마다 4단계
+   1. 찾기: 영화명으로 TMDB를 검색합니다. fetchJSON(tmdbUrl("search/movie", { query: m.movieNm }))
+   2. 고르기: 응답 data.results의 첫 결과에서 poster_path를 꺼냅니다.
+   3. 확인: 개봉 연도가 같은지 봅니다(m.openDt.slice(0, 4)와 release_date.slice(0, 4)). 다르면 다음 결과를 보거나 포기합니다.
+   4. 넣기: 찾으면 그 영화의 .bo-poster 안을 <img class="poster" src="posterUrl(poster_path, "w342")">로 바꾸고,
+      못 찾으면(0건, poster_path가 null, 오류) 대체 표지를 그대로 둡니다.
+   주의: 영화가 10편이라 TMDB 요청도 10번입니다. for...of 안에서 한 편씩 await해도 됩니다
+   (Promise.all로 한꺼번에 하는 방법은 수업 밖 문법이라 쓰면 출처 주석).
+   샘플 모드에서는 가상 영화라 포스터가 없어 모두 대체 표지로 남습니다(키를 넣으면 실제 포스터). */
