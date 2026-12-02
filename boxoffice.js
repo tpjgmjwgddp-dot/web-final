@@ -22,9 +22,10 @@ loadBoxOffice();
 function renderBoxOffice(movies) {
   const list = document.getElementById("boxoffice");
   let html = "";
-  for (const m of movies) {
+  for (let i = 0; i < movies.length; i++) {
+    const m = movies[i];
     html += `
-      <li class="bo-item">
+      <li class="bo-item" data-index="${i}">
         <span class="bo-rank">${escapeHTML(m.rank)}</span>
         <div class="bo-poster"><div class="poster-fallback">${escapeHTML(m.movieNm[0])}</div></div>
         <div class="bo-info">
@@ -38,8 +39,10 @@ function renderBoxOffice(movies) {
   list.innerHTML = html;
   if (movies.length === 0) {
     setState(list, "empty", "어제 박스오피스 자료가 없습니다.");
+    return;
   }
   // TODO 필수 6: TMDB 영화 포스터 매칭을 만들어 여기서 부르기(파일 끝의 4단계 주석)
+  matchBoxOfficePosters(movies);
 }
 
 // formatNumber : 숫자(글자도 됨) ⇒ 천 단위 쉼표 글자(#2, #3과 같음)
@@ -71,3 +74,47 @@ function changeText(m) {
    주의: 영화가 10편이라 TMDB 요청도 10번입니다. for...of 안에서 한 편씩 await해도 됩니다
    (Promise.all로 한꺼번에 하는 방법은 수업 밖 문법이라 쓰면 출처 주석).
    샘플 모드에서는 가상 영화라 포스터가 없어 모두 대체 표지로 남습니다(키를 넣으면 실제 포스터). */
+async function matchBoxOfficePosters(movies) {
+  const kobisYear = (m) => m.openDt.trim().slice(0, 4);
+
+  for (let i = 0; i < movies.length; i++) {
+    const m = movies[i];
+    const item = document.querySelector(`.bo-item[data-index="${i}"]`);
+    const posterBox = item ? item.querySelector(".bo-poster") : null;
+    if (!posterBox) continue;
+
+    try {
+      const data = await fetchJSON(tmdbUrl("search/movie", { query: m.movieNm }));
+      const results = data && Array.isArray(data.results) ? data.results : [];
+      if (results.length === 0) continue;
+
+      const targetYear = kobisYear(m);
+      let matched = null;
+
+      if (targetYear) {
+        for (const candidate of results) {
+          const releaseYear = (candidate.release_date || "").slice(0, 4);
+          if (releaseYear === targetYear && candidate.poster_path) {
+            matched = candidate;
+            break;
+          }
+        }
+      }
+
+      if (!matched) {
+        const firstYear = (results[0].release_date || "").slice(0, 4);
+        if (!targetYear || !firstYear || firstYear === targetYear) {
+          if (results[0].poster_path) {
+            matched = results[0];
+          }
+        }
+      }
+
+      if (matched && matched.poster_path) {
+        posterBox.innerHTML = `<img class="poster" src="${posterUrl(matched.poster_path, "w342")}" alt="${escapeHTML(m.movieNm)} 포스터">`;
+      }
+    } catch (err) {
+      // 포스터를 못 찾거나 오류가 나면 대체 표지를 그대로 둡니다.
+    }
+  }
+}
