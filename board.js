@@ -1,157 +1,60 @@
-// board.js : 상영 중 목록 불러오기
+/* board.css : 보드(index.html) 전용 모양입니다.
+   지금은 수수한 기본 모양입니다. #1의 카드와 격자 디자인으로 바꿔 쓰세요(.card, .badge, .poster-fallback 등). */
 
-let movies = [];
-let liked = loadLiked();
-
-const board = document.getElementById("board");
-const sortEl = document.getElementById("sort");
-const searchInput = document.getElementById("q");
-
-// 제목에 검색어가 포함된 영화만 걸러 배열 만듬
-function search(list, keyword) {
-  const k = keyword.trim().toLowerCase();
-  if (!k) return list;
-  return list.filter((m) => m.title.toLowerCase().includes(k));
+/* 카드 격자: 칸 너비 150px 이상, 화면이 넓어지면 열 수가 늘어남(360px에서 가로 스크롤 없음) */
+.board {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  gap: 12px;
 }
 
-async function loadNowPlaying() {
-  setState(board, "loading", "영화 목록을 불러오는 중입니다.");
-  try {
-    const data = await fetchJSON(tmdbUrl("movie/now_playing", { region: "KR" }));
-    setState(board, "done", "");
-    movies = data.results.map(toMovie);
-    refresh();
-  } catch (err) {
-    setState(board, "error", "목록을 불러오지 못했습니다(" + err.message + ")");
-  }
-}
-loadNowPlaying();
-
-async function loadSearch(keyword) {
-  setState(board, "loading", "검색 결과를 불러오는 중입니다.");
-  try {
-    const data = await fetchJSON(tmdbUrl("search/movie", { query: keyword }));
-    setState(board, "done", "");
-    const mapped = data.results.map(toMovie);
-    movies = search(mapped, keyword);
-    refresh();
-  } catch (err) {
-    setState(board, "error", "검색 결과를 불러오지 못했습니다(" + err.message + ")");
-  }
+/* 카드 한 장(카드 전체가 상세로 가는 링크) */
+.card {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
 }
 
-// 기준 키와 정렬 방향으로 정렬한 새 배열 생성
-function sortBy(list, key, desc) {
-  const copy = [...list];
-  copy.sort((a, b) => {
-    if (typeof a[key] === "string") return a[key].localeCompare(b[key]);
-    return a[key] - b[key];
-  });
-  if (desc) copy.reverse();
-  return copy;
+.card:hover,
+.card:focus-visible {
+  border-color: var(--accent);
 }
 
-// 배열로 카드를 생성하고 편·찜 상태 갱신
-function renderCards(list) {
-  board.innerHTML = "";
-
-  for (const m of list) {
-    const card = document.createElement("article");
-    card.className = "card";
-    if (m.rating >= 8) {
-      card.classList.add("hot");
-    }
-
-    card.setAttribute("data-type", m.type);
-    card.setAttribute("data-id", m.id);
-
-    let poster = `<img class="poster" src="${posterUrl(m.poster, "w342")}" alt="${escapeHTML(m.title)} 포스터">`;
-    if (m.poster === null) {
-      card.classList.add("no-poster");
-      poster = `<div class="poster-fallback">${escapeHTML(m.title[0])}</div>`;
-    }
-
-    let heart = "like";
-    if (liked.includes(m.id)) {
-      heart = "like liked";
-    }
-
-    // 평가가 하나도 없는 영화(평점 0)는 숫자 대신 "평점 없음"
-    let rating = "평점 없음";
-    if (m.rating > 0) {
-      rating = m.rating.toFixed(1);
-    }
-
-    card.innerHTML = `
-      ${poster}
-      <span class="badge">${rating}</span>
-      <div class="info">
-        <h3>${escapeHTML(m.title)}</h3>
-        <p class="year">${m.year || "개봉일 미정"}</p>
-        <button class="${heart}" type="button">♥</button>
-      </div>`;
-
-    board.appendChild(card);
-  }
-
-  const countEl = document.getElementById("count");
-  if (countEl) countEl.textContent = list.length + "편";
-  const likeCountEl = document.getElementById("likeCount");
-  if (likeCountEl) likeCountEl.textContent = liked.length;
-
-  if (list.length === 0) {
-    setState(board, "empty", "조건에 맞는 영화가 없습니다.");
-  }
+.card h3 {
+  margin: 8px 10px 2px;
+  font-size: 1rem;
+  line-height: 1.35;
 }
 
-// 정렬 기준을 적용한 배열 반환
-function getView() {
-  const key = sortEl ? sortEl.value : "title";
-  return sortBy(movies, key, key !== "title");
+.card .year {
+  margin: 0 10px 10px;
+  color: var(--muted);
+  font-size: 0.875rem;
 }
 
-// 현재 정렬 조건으로 카드 목록 다시 그리기
-function refresh() {
-  renderCards(getView());
+/* 평점 배지(포스터 오른쪽 위) */
+.badge {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--badge);
+  color: #ffffff;
+  font-size: 0.85rem;
+  font-weight: 700;
 }
 
-if (sortEl) {
-  sortEl.addEventListener("change", refresh);
-}
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 
-// 찜 버튼이면 저장·초기화, 카드 본체면 상세 페이지로 이동
-board.addEventListener("click", (e) => {
-  const card = e.target.closest(".card");
-  if (!card) return;
-  const id = Number(card.getAttribute("data-id"));
-  if (e.target.closest(".like")) {
-    const i = liked.indexOf(id);
-    if (i === -1) {
-      liked.push(id);
-    } else {
-      liked.splice(i, 1);
-    }
-    saveLiked(liked);
-    refresh();
-    return;
-  }
-  location.href = `detail.html?id=${id}`;
-});
+.poster { width: 100%; display: block; aspect-ratio: 2 / 3; object-fit: cover; }
 
-document.getElementById("clearLiked").addEventListener("click", () => {
-  liked.splice(0, liked.length);
-  saveLiked(liked);
-  refresh();
-});
+.card.hot .badge { background: var(--accent); }
 
-if (searchInput) {
-  searchInput.addEventListener("keydown", (e) => {
-    if (e.key !== "Enter") return;
-    const keyword = e.target.value.trim();
-    if (keyword === "") {
-      loadNowPlaying();
-    } else {
-      loadSearch(keyword);
-    }
-  });
-}
+.like { border: none; background: none; font-size: 1.4rem; color: var(--muted); cursor: pointer; margin: 0 10px 10px; }
+.like.liked { color: crimson; }
