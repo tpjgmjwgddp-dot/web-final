@@ -2,11 +2,7 @@
 // 따옴표 안에 내 키를 넣습니다. 결제 정보가 연결된 키, 비밀번호, GitHub 토큰은 넣지 않습니다.
 // 플러스원 페이지의 키는 여기가 아니라 pages/내아이디/keys.js에 적습니다.
 const KEYS = {
-  FOOD_KEY: "21e3211e180645138559"
+  FOOD_KEY: "21e3211e180645138559",
+  TMDB_KEY: "af6ae6b09b2e6effbad79cfa4ad83ff9",
+  KOBIS_KEY: "08de6709d4ea7c9edbfe1b1aa4a1979b",
 };
-
-function foodUrl(range = "1/30", extraPath = "") {
-  const key = (KEYS && KEYS.FOOD_KEY) ? KEYS.FOOD_KEY.trim() : "";
-  const base = `https://openapi.foodsafetykorea.go.kr/api/${key}/COOKRCP01/json/${range}`;
-  return extraPath ? `${base}/${extraPath}` : base;
-}
