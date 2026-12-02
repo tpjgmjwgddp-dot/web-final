@@ -1,4 +1,3 @@
-
 /* 페이지: 보드(index.html)   만든 사람: 이름(GitHub 아이디)
    맡은 기능: 필수 1 실시간 목록, 2 요청을 바꾸는 검색, 3 정렬 2가지, 5 찜과 찜 모두 지우기
    수업 밖 문법: 없음(있으면 그 줄 위에 // 출처: 주석)
@@ -79,7 +78,7 @@ function renderCards(list) {
         <span class="badge">${rating}</span>
         <h2>${escapeHTML(m.title)}</h2>
         <p class="year">${m.year || "개봉일 미정"}</p>
-        <button type="button" class="like-button" data-id="${m.id}">
+        <button type="button" class="like-button ${isLiked ? "liked" : ""}" data-id="${m.id}" aria-pressed="${isLiked}">
           ${isLiked ? "♥" : "♡"}
         </button>
       </article>`;
