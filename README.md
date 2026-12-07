@@ -10,10 +10,10 @@
 ## 페이지
 | 페이지 | 파일 | 보여 주는 것 |
 |---|---|---|
-| 보드 | index.html, board.js, board.css | |
-| 박스오피스 | boxoffice.html, boxoffice.js, boxoffice.css | |
-| 상세 | detail.html, detail.js, detail.css | |
-| 플러스원 | pages/tpjgmjwgddp-dot/ | |
+| 보드 | index.html, board.js, board.css | TMDB 상영 중 영화 카드(포스터, 평점 배지, 개봉일), 제목 검색, 정렬, 찜|
+| 박스오피스 | boxoffice.html, boxoffice.js, boxoffice.css | KOBIS 어제 박스오피스 10편(순위, 관객 수, 순위 변동)과 포스터 |
+| 상세 | detail.html, detail.js, detail.css | 장르·상영시간·평점·줄거리 |
+| 플러스원 | pages/tpjgmjwgddp-dot/ | 클릭시찜이 되며 20대 평균 칼로리 에맞|
 
 ## 사용 API
 | API | 제공기관 | 대표 요청 주소(키 자리는 KEY) | 키 이름 | 쓰는 페이지 |
