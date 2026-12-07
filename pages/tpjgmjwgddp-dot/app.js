@@ -1,9 +1,9 @@
 /* 페이지: 플러스원(pages/tpjgmjwgddp-dot/index.html)   만든 사람: tpjgmjwgddp-dot
-   맡은 기능: 플러스원 하루 영양 목록, 검색(Enter), 찜 칼로리 합산 및 2000kcal 초과 알림
+   맡은 기능: 플러스원 하루 영양 목록, 검색(Enter), 칼로리 정렬, 찜 칼로리 합산 및 2000kcal 초과 알림
    수업 밖 문법: 없음(있으면 그 줄 위에 // 출처: 주석)
    생성형 AI 사용 기록: README.md에 사용 내역 작성 */
 
-// app.js : FOOD_KEY로 COOKRCP01 영양 정보와 검색·찜 칼로리 계산 기능을 #result에 구성
+// app.js : FOOD_KEY로 COOKRCP01 영양 정보와 검색·칼로리 정렬·찜 칼로리 계산 기능을 #result에 구성
 
 const DAILY_KCAL_LIMIT = 2000;
 
@@ -13,14 +13,19 @@ const foodKcalMap = {};
 
 const result = document.getElementById("result");
 
-// 검색, 찜 칼로리 요약 도구 추가
 const tools = document.createElement("div");
 tools.className = "board-tools";
 tools.innerHTML = `
-	<input type="text" id="searchInput" placeholder="음식 이름 검색 후 Enter">
+	<input type="text" id="searchInput" placeholder="먹은 음식을 검색후 Enter">
+	<label for="kcalSortSelect">칼로리 정렬</label>
+	<select id="kcalSortSelect">
+		<option value="default">기본순</option>
+		<option value="kcalAsc">칼로리 낮은순</option>
+		<option value="kcalDesc">칼로리 높은순</option>
+	</select>
 	<span id="foodCount">0개</span>,
-	<span id="likedCount">찜 0개 · 총 0 kcal (기준까지 2,000 kcal 남음)</span>
-	<button type="button" id="clearLiked">찜 모두 지우기</button>
+	<span id="likedCount">먹은음식 0개 · 총 0 kcal (기준까지 2,000 kcal 남음)</span>
+	<button type="button" id="clearLiked">음식 초기화</button>
 `;
 if (result && result.parentNode) {
 	result.parentNode.insertBefore(tools, result);
@@ -54,6 +59,24 @@ function toFood(r) {
 	};
 }
 
+function sortFoodsByKcal(list, sortType) {
+	const sorted = [...list];
+	if (sortType === "kcalAsc") {
+		sorted.sort((a, b) => {
+			const ka = a.kcal === null ? Number.POSITIVE_INFINITY : a.kcal;
+			const kb = b.kcal === null ? Number.POSITIVE_INFINITY : b.kcal;
+			return ka - kb;
+		});
+	} else if (sortType === "kcalDesc") {
+		sorted.sort((a, b) => {
+			const ka = a.kcal === null ? Number.NEGATIVE_INFINITY : a.kcal;
+			const kb = b.kcal === null ? Number.NEGATIVE_INFINITY : b.kcal;
+			return kb - ka;
+		});
+	}
+	return sorted;
+}
+
 function getLikedTotalKcal() {
 	let total = 0;
 	for (const id of liked) {
@@ -76,16 +99,15 @@ function updateCalorieSummary() {
 	const diff = totalKcal - DAILY_KCAL_LIMIT;
 
 	if (diff > 0) {
-		likedCountEl.textContent = `찜 ${liked.length}개 · 총 ${totalKcal.toLocaleString()} kcal (기준 ${DAILY_KCAL_LIMIT.toLocaleString()} kcal보다 ${diff.toLocaleString()} kcal 초과!)`;
+		likedCountEl.textContent = `먹은음식 ${liked.length}개 · 총 ${totalKcal.toLocaleString()} kcal (기준 ${DAILY_KCAL_LIMIT.toLocaleString()} kcal보다 ${diff.toLocaleString()} kcal 초과!)`;
 		likedCountEl.classList.add("over-limit");
 	} else {
 		const remain = Math.abs(diff);
-		likedCountEl.textContent = `찜 ${liked.length}개 · 총 ${totalKcal.toLocaleString()} kcal (기준까지 ${remain.toLocaleString()} kcal 남음)`;
+		likedCountEl.textContent = `먹은음식 ${liked.length}개 · 총 ${totalKcal.toLocaleString()} kcal (기준까지 ${remain.toLocaleString()} kcal 남음)`;
 		likedCountEl.classList.remove("over-limit");
 	}
 }
 
-// 실시간 음식 영양 목록 30개 불러오기
 async function loadPlusOne() {
 	if (!result) {
 		return;
@@ -110,14 +132,16 @@ async function loadPlusOne() {
 }
 loadPlusOne();
 
-// 음식 영양 카드 그리기
 function renderCards(list) {
 	if (!result) {
 		return;
 	}
+	const sortEl = document.getElementById("kcalSortSelect");
+	const sortType = sortEl ? sortEl.value : "default";
+	const sortedList = sortFoodsByKcal(list, sortType);
 
 	let html = "";
-	for (const m of list) {
+	for (const m of sortedList) {
 		const fallbackChar = m.title[0] || "?";
 		let poster = `<div class="poster-fallback">${escapeHTML(fallbackChar)}</div>`;
 		if (m.poster !== null) {
@@ -137,18 +161,18 @@ function renderCards(list) {
 				<p class="kcal">${escapeHTML(kcalText)}</p>
 				<p class="year">${escapeHTML(macroText)}</p>
 				<button type="button" class="like-button ${isLiked ? "liked" : ""}" data-id="${escapeHTML(m.id)}" aria-pressed="${isLiked}">
-					${isLiked ? "" : "♡"}
+					${isLiked ? "♥" : "♡"}
 				</button>
 			</article>`;
 	}
 
 	const countEl = document.getElementById("foodCount");
 	if (countEl) {
-		countEl.textContent = list.length + "개";
+		countEl.textContent = sortedList.length + "개";
 	}
 	updateCalorieSummary();
 
-	if (list.length === 0) {
+	if (sortedList.length === 0) {
 		result.innerHTML = "";
 		setState(result, "empty", "조건에 맞는 음식이 없습니다.");
 	} else {
@@ -157,7 +181,6 @@ function renderCards(list) {
 	}
 }
 
-// 검색창에서 Enter를 치면 요청 주소를 바꿔 검색 결과 불러오기
 const searchInput = document.getElementById("searchInput");
 if (searchInput) {
 	searchInput.addEventListener("keydown", async function (e) {
@@ -197,33 +220,34 @@ if (searchInput) {
 	});
 }
 
-// 찜 버튼과 카드 클릭 시 상세 페이지 이동
-if (result) {
-	result.addEventListener("click", function (e) {
-		const likeButton = e.target.closest(".like-button");
-		if (likeButton) {
-			const id = String(likeButton.dataset.id || "");
-			if (!id) {
-				return;
-			}
-			if (liked.includes(id)) {
-				liked = liked.filter(item => item !== id);
-			} else {
-				liked.push(id);
-			}
-			saveLiked(liked);
-			renderCards(currentFoods);
-			return;
-		}
-
-		const card = e.target.closest(".card");
-		if (card) {
-			location.href = "../../detail.html?id=" + encodeURIComponent(card.dataset.id || "");
-		}
+const kcalSortSelect = document.getElementById("kcalSortSelect");
+if (kcalSortSelect) {
+	kcalSortSelect.addEventListener("change", function () {
+		renderCards(currentFoods);
 	});
 }
 
-// 찜 모두 지우기
+// 찜 버튼 클릭 처리(상세 페이지 이동 제거)
+if (result) {
+	result.addEventListener("click", function (e) {
+		const likeButton = e.target.closest(".like-button");
+		if (!likeButton) {
+			return;
+		}
+		const id = String(likeButton.dataset.id || "");
+		if (!id) {
+			return;
+		}
+		if (liked.includes(id)) {
+			liked = liked.filter(item => item !== id);
+		} else {
+			liked.push(id);
+		}
+		saveLiked(liked);
+		renderCards(currentFoods);
+	});
+}
+
 const clearLikedBtn = document.getElementById("clearLiked");
 if (clearLikedBtn) {
 	clearLikedBtn.addEventListener("click", function () {
