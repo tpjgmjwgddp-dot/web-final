@@ -5,6 +5,6 @@ const CONFIG = {
   SITE_NAME: "하루 영양",   // 공용 헤더의 서비스 이름
   MY_ID: "tpjgmjwgddp-dot",                    // 내 GitHub 아이디(소문자). 내 플러스원 메뉴가 pages/MY_ID/ 로 감
   PAGES: [                      
-    { id: "hagg0707", name: "도서 검색" }
+    { id: "hagg0707", name: "도서 검색" },
   ]
 };
