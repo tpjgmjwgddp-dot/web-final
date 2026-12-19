@@ -41,16 +41,18 @@
 | 받아 간 사람 아이디 | PR 링크 |
 |---|---|
 | hagg0707 | web/final/pages/hagg0707|
+| hagg0707 | web/final/pages/hagg0707|
 
 받은 PR(인바운드: 내 사이트 메뉴에 단 동료 페이지)
 
 | 보낸 사람 아이디 | 페이지 이름 | PR 링크 |
 |---|---|---|
 |hagg0707 | 도서 검색 | https://github.com/tpjgmjwgddp-dot/web-final/pull/1 |
+|iyun31013-crypto | BOX:Best |https://github.com/tpjgmjwgddp-dot/https://github.com/tpjgmjwgddp-dot/web-final/pull/3 |
 
 ## 첫 사용자 의견과 고친 것
-- 받은 의견 3줄 :
-- 고친 것 1개 :
+- 받은 의견 3줄 : 검색창이 너무 작다.
+- 고친 것 1개 : 검색창을 키우고  헤더부분의 디자인을 전체적으로 수정하여 해결했습니다.
 
 ## 생성형 AI 사용 내역 (없으면 "없음")
 12-01 , 식약처 API 사용방법및 적용방법, URL로 데이터 요청 , 검토후 반영 
