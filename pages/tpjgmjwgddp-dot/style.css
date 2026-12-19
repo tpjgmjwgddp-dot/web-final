@@ -1,5 +1,63 @@
 /* pages/tpjgmjwgddp-dot/style.css : 하루 영양(플러스원) 전용 모양 */
 
+/* 검색창·정렬·버튼 한 줄 배치 */
+.board-tools {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	margin-bottom: 14px;
+	flex-wrap: wrap;
+}
+
+.board-tools #searchInput {
+	flex: 1;
+	min-width: 220px;
+	height: 36px;
+	padding: 0 12px;
+	border: 1px solid #9ca3af;
+	border-radius: 2px;
+	font-size: 14px;
+	box-sizing: border-box;
+	outline: none;
+}
+
+.board-tools #searchInput:focus {
+	border-color: #2563eb;
+}
+
+.board-tools label[for="kcalSortSelect"] {
+	display: none;
+}
+
+.board-tools #kcalSortSelect,
+.board-tools #clearLiked {
+	height: 36px;
+	padding: 0 12px;
+	border: 1px solid #9ca3af;
+	border-radius: 2px;
+	background-color: #f3f4f6;
+	font-size: 14px;
+	color: #111827;
+	box-sizing: border-box;
+	cursor: pointer;
+}
+
+.board-tools #clearLiked:hover {
+	background-color: #e5e7eb;
+}
+
+.board-tools #foodCount,
+.board-tools #likedCount {
+	font-size: 14px;
+	color: #111827;
+	white-space: nowrap;
+}
+
+.board-tools #likedCount.over-limit {
+	color: #dc2626;
+	font-weight: 600;
+}
+
 #result {
 	display: grid;
 	grid-template-columns: repeat(5, minmax(0, 1fr));
