@@ -1,27 +1,32 @@
 /* pages/tpjgmjwgddp-dot/style.css : 하루 영양(플러스원) 전용 모양 */
 
-/* 검색창·정렬·버튼 한 줄 배치 */
-.board-tools {
+/* 검색창 · 정렬 · 칼로리 요약 · 초기화 한 줄 정렬 */
+.board-tools,
+div.board-tools {
 	display: flex;
 	align-items: center;
 	gap: 8px;
-	margin-bottom: 14px;
+	margin: 0 0 14px;
 	flex-wrap: wrap;
+	width: 100%;
+	box-sizing: border-box;
 }
 
-.board-tools #searchInput {
-	flex: 1;
+.board-tools input#searchInput {
+	flex: 1 1 260px;
 	min-width: 220px;
 	height: 36px;
 	padding: 0 12px;
 	border: 1px solid #9ca3af;
 	border-radius: 2px;
+	background: #ffffff;
+	color: #111827;
 	font-size: 14px;
 	box-sizing: border-box;
 	outline: none;
 }
 
-.board-tools #searchInput:focus {
+.board-tools input#searchInput:focus {
 	border-color: #2563eb;
 }
 
@@ -29,21 +34,22 @@
 	display: none;
 }
 
-.board-tools #kcalSortSelect,
-.board-tools #clearLiked {
+.board-tools select#kcalSortSelect,
+.board-tools button#clearLiked {
 	height: 36px;
 	padding: 0 12px;
 	border: 1px solid #9ca3af;
 	border-radius: 2px;
-	background-color: #f3f4f6;
-	font-size: 14px;
+	background: #f3f4f6;
 	color: #111827;
+	font-size: 14px;
 	box-sizing: border-box;
 	cursor: pointer;
+	white-space: nowrap;
 }
 
-.board-tools #clearLiked:hover {
-	background-color: #e5e7eb;
+.board-tools button#clearLiked:hover {
+	background: #e5e7eb;
 }
 
 .board-tools #foodCount,
@@ -55,7 +61,7 @@
 
 .board-tools #likedCount.over-limit {
 	color: #dc2626;
-	font-weight: 600;
+	font-weight: 700;
 }
 
 #result {
